@@ -1,0 +1,35 @@
+# Render Blueprint — deploys the Spring Boot API + a managed PostgreSQL database.
+# Use it from the Render dashboard: New + -> Blueprint -> pick this repo.
+databases:
+  - name: poultrybook-db
+    plan: free
+    databaseName: poultrybook
+    user: poultrybook
+
+services:
+  - type: web
+    name: poultrybook-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/auth/login
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: DB_HOST
+        fromDatabase: { name: poultrybook-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: poultrybook-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: poultrybook-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: poultrybook-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: poultrybook-db, property: password }
+      # Base64 JWT secret (>=32 bytes). Set this in the Render dashboard — do NOT commit it.
+      - key: APP_JWT_SECRET
+        sync: false
+      # Your deployed frontend origin, e.g. https://mypoultrybook.vercel.app
+      - key: APP_CORS_ORIGINS
+        sync: false

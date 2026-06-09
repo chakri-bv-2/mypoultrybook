@@ -14,7 +14,8 @@ app:
     allowed-origins: ${APP_CORS_ORIGINS:http://localhost:5173}
 
 server:
-  port: 8081
+  # Render (and most PaaS) inject a PORT env var the app must bind to.
+  port: ${PORT:8081}
 
 ---
 # DEV: in-memory H2, zero setup
